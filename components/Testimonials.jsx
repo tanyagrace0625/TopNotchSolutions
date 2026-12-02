@@ -77,49 +77,18 @@ export default function Testimonials() {
       gsap.set('.tst__main', { transformPerspective: 1200, transformStyle: 'preserve-3d' });
 
       gsap.timeline({
-        defaults: { ease: 'power4.out' },
+        defaults: { ease: 'power3.out' },
         scrollTrigger: {
           trigger: section,
-          start: 'top 72%',
-          once: true,
+          start: 'top 78%',
+          end: 'bottom 18%',
+          toggleActions: 'play reverse play reverse',
         },
       })
-        .from('.tst__header .section-label', { y: 18, opacity: 0, scale: 0.88, duration: 0.55 })
-        .from('.tst__header h2', { y: 55, opacity: 0, rotateX: -12, filter: 'blur(8px)', duration: 0.85 }, '-=0.25')
-        .from('.tst__main', { y: 110, scale: 0.88, opacity: 0, rotateX: -14, clipPath: 'inset(12% 8% 12% 8% round 24px)', duration: 1 }, '-=0.45')
-        .from('.tst__controls', { y: 24, opacity: 0, duration: 0.55 }, '-=0.55');
+        .from('.tst__header .section-label', { y: 14, opacity: 0, duration: 0.45 })
+        .from('.tst__header h2', { y: 22, opacity: 0, duration: 0.6 }, '-=0.2')
+        .from('.tst__carousel', { y: 26, opacity: 0, duration: 0.65 }, '-=0.24');
 
-      gsap.to('.tst__orb--one', {
-        xPercent: 45,
-        yPercent: -35,
-        scale: 1.2,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.7 },
-      });
-      gsap.to('.tst__orb--two', {
-        xPercent: -40,
-        yPercent: 30,
-        scale: 0.82,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.7 },
-      });
-      gsap.to('.tst__beam--one', {
-        xPercent: 170,
-        rotate: 12,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.4 },
-      });
-      gsap.to('.tst__beam--two', {
-        xPercent: -170,
-        rotate: -12,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.4 },
-      });
-      gsap.to('.tst__ring', {
-        rotate: 360,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
-      });
       gsap.to('.tst__particle', {
         y: 'random(-60,60)',
         x: 'random(-30,30)',
@@ -130,25 +99,6 @@ export default function Testimonials() {
         stagger: { each: 0.1, from: 'random' },
         ease: 'sine.inOut',
       });
-
-      gsap.to('.tst__carousel', {
-        yPercent: -5,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.3 },
-      });
-      gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: section,
-          start: 'top bottom',
-          end: 'bottom 18%',
-          scrub: 1.4,
-        },
-      })
-        .fromTo('.tst__header', { y: 55, opacity: 0.45 }, { y: 0, opacity: 1 }, 0)
-        .to('.tst__header', { y: -45, opacity: 0.35 }, 0.72)
-        .to('.tst__main', { y: -38, scale: 0.94, rotateX: 6, filter: 'blur(3px)' }, 0.78)
-        .to('.tst__controls', { y: -28, opacity: 0 }, 0.82);
 
       const card = section.querySelector('.tst__main');
       const onMove = (event) => {

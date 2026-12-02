@@ -6,7 +6,6 @@ import About from '@/components/About';
 import Services from '@/components/Services';
 import WhyUs from '@/components/WhyUs';
 import Testimonials from '@/components/Testimonials';
-import ContentPillars from '@/components/ContentPillars';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 
@@ -21,7 +20,6 @@ export default function Home() {
         <Services />
         <WhyUs />
         <Testimonials />
-        <ContentPillars />
         <Contact />
       </main>
       <Footer />

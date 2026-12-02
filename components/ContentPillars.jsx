@@ -4,6 +4,8 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import PortfolioPreview from './PortfolioPreview';
+import VideoReelsShowcase from './VideoReelsShowcase';
+import CarouselSamplesShowcase from './CarouselSamplesShowcase';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,6 +84,45 @@ const DISCIPLINES = [
   { day: '03', pillar: 'Funnels & Leads', color: '#4F8DFF' },
   { day: '04', pillar: 'Email Marketing', color: '#70C9FF' },
   { day: '05', pillar: 'Analytics', color: '#2F7BFF' },
+];
+
+const SHOWCASE_ROWS = [
+  {
+    title: 'Brand & Visual Design',
+    subtitle: 'Identity systems and campaign graphics made to feel unmistakably yours.',
+    duration: '48s',
+    items: [
+      { title: 'Brand Identity', label: 'VISUAL SYSTEM', headline: 'Make your brand memorable', symbol: 'TN', visual: 'identity', color: '#D6B36A' },
+      { title: 'Social Campaign', label: 'CAMPAIGN CREATIVE', headline: 'Show up with intention', symbol: '✦', visual: 'campaign', color: '#5EE7FF' },
+      { title: 'Graphic Design', label: 'BRANDED CONTENT', headline: 'One look, every touchpoint', symbol: '✳', visual: 'visual', color: '#4F8DFF' },
+      { title: 'Instagram Carousel', label: 'SOCIAL STORY', headline: 'Ideas worth swiping for', symbol: '01', visual: 'carousel', color: '#9CCBFF' },
+      { title: 'Marketing Graphics', label: 'VISUAL CAMPAIGN', headline: 'Creative that gets noticed', symbol: '✦', visual: 'campaign', color: '#70C9FF' },
+    ],
+  },
+  {
+    title: 'Video & Social Content',
+    subtitle: 'Short-form concepts, thumbnails, and motion-first creative.',
+    duration: '54s',
+    items: [
+      { title: 'Short-form Video', label: 'SOCIAL / 9:16', headline: 'Give your story movement', symbol: '▶', visual: 'video', color: '#5EE7FF' },
+      { title: 'Video Ad', label: 'CAMPAIGN FILM', headline: 'Make every second count', symbol: '▶', visual: 'video', color: '#4F8DFF' },
+      { title: 'YouTube Thumbnail', label: 'VIDEO COVER', headline: 'Earn the first click', symbol: '01', visual: 'thumbnail', color: '#D6B36A' },
+      { title: 'Reel Cover', label: 'SOCIAL SERIES', headline: 'A scroll-stopping first frame', symbol: '✦', visual: 'carousel', color: '#9CCBFF' },
+      { title: 'Motion Story', label: 'STORY / MOTION', headline: 'Keep your audience watching', symbol: '↗', visual: 'video', color: '#70C9FF' },
+    ],
+  },
+  {
+    title: 'Growth & Digital Systems',
+    subtitle: 'Thoughtful digital journeys that turn attention into action.',
+    duration: '51s',
+    items: [
+      { title: 'Lead Funnel', label: 'REACH / NURTURE / CONVERT', headline: 'Make the next step clear', symbol: '↗', visual: 'funnels', color: '#4F8DFF' },
+      { title: 'Landing Page', label: 'WEB EXPERIENCE', headline: 'Turn visits into momentum', symbol: '↗', visual: 'visual', color: '#5EE7FF' },
+      { title: 'Email Marketing', label: 'INBOX / CAMPAIGN', headline: 'Stay part of the conversation', symbol: '✉', visual: 'email', color: '#70C9FF' },
+      { title: 'Analytics', label: 'INSIGHT / ACTION', headline: 'See what moves the needle', symbol: '◒', visual: 'analytics', color: '#2F7BFF' },
+      { title: 'Content Strategy', label: 'PLAN / CREATE / GROW', headline: 'Build a rhythm that lasts', symbol: '✳', visual: 'identity', color: '#D6B36A' },
+    ],
+  },
 ];
 
 export default function ContentPillars() {
@@ -180,6 +221,29 @@ export default function ContentPillars() {
     };
   }, []);
 
+  const renderShowcaseCards = (items) => items.map((item, index) => (
+    <article
+      key={`${item.title}-${index}`}
+      className="pillars__showcase-card"
+      style={{ '--showcase-accent': item.color }}
+    >
+      <div className={`pillars__showcase-art pillars__showcase-art--${item.visual}`}>
+        <span className="pillars__showcase-chip">TOPNOTCH / CONCEPT</span>
+        <span className="pillars__showcase-shape pillars__showcase-shape--main"/>
+        <span className="pillars__showcase-shape pillars__showcase-shape--ring"/>
+        <span className="pillars__showcase-symbol">{item.symbol}</span>
+        <div className="pillars__showcase-copy">
+          <span>{item.label}</span>
+          <strong>{item.headline}</strong>
+        </div>
+      </div>
+      <div className="pillars__showcase-caption">
+        <span>{item.title}</span>
+        <span aria-hidden="true">↗</span>
+      </div>
+    </article>
+  ));
+
   return (
     <section className="pillars section-padding" ref={ref}>
       <div className="pillars__bg bg-grid"/>
@@ -217,6 +281,29 @@ export default function ContentPillars() {
             </div>
           </div>
         </div>
+
+        <div className="pillars__showcase" aria-label="Portfolio concept placeholders">
+          {SHOWCASE_ROWS.map((row, index) => (
+            <section className="pillars__showcase-row" key={row.title} aria-labelledby={`showcase-title-${index}`}>
+              <div className="pillars__showcase-heading">
+                <div>
+                  <h3 id={`showcase-title-${index}`}>{row.title}</h3>
+                  <p>{row.subtitle}</p>
+                </div>
+                <span>CONCEPT PREVIEWS / 0{index + 1}</span>
+              </div>
+              <div className="pillars__showcase-viewport">
+                <div className="pillars__showcase-track" style={{ '--showcase-duration': row.duration }}>
+                  <div className="pillars__showcase-group">{renderShowcaseCards(row.items)}</div>
+                  <div className="pillars__showcase-group" aria-hidden="true">{renderShowcaseCards(row.items)}</div>
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <VideoReelsShowcase />
+        <CarouselSamplesShowcase />
 
         {/* Pillar Cards */}
         <div className="pillars__grid">
@@ -316,6 +403,199 @@ export default function ContentPillars() {
         .pillars__sch-day { font-family: var(--font-accent); font-weight: 700; font-size: 0.8rem; width: 40px; color: var(--color-muted); flex-shrink: 0; }
         .pillars__sch-tag { padding: 3px 12px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; font-family: var(--font-accent); }
 
+        .pillars__showcase { display: flex; flex-direction: column; gap: 42px; margin: 0 0 76px; }
+        .pillars__showcase-row { min-width: 0; }
+        .pillars__showcase-heading {
+          display: flex; align-items: end; justify-content: space-between; gap: 20px;
+          margin-bottom: 16px;
+        }
+        .pillars__showcase-heading h3 {
+          color: var(--color-white);
+          font: 700 clamp(1.05rem, 2vw, 1.35rem) var(--font-heading);
+          letter-spacing: -.035em;
+        }
+        .pillars__showcase-heading p { margin-top: 5px; color: var(--color-muted); font-size: .8rem; line-height: 1.5; }
+        .pillars__showcase-heading > span {
+          flex-shrink: 0; padding: 6px 9px;
+          border: 1px solid rgba(136,190,255,.16);
+          border-radius: var(--radius-full);
+          background: rgba(15,35,67,.48);
+          color: #a7c7ed;
+          font: 700 .58rem var(--font-accent);
+          letter-spacing: .1em;
+        }
+        .pillars__showcase-viewport {
+          overflow: hidden;
+          position: relative;
+          margin-inline: calc((100% - 100vw) / 2);
+          padding: 4px max(24px, calc((100vw - 1200px) / 2)) 12px;
+          mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+        }
+        .pillars__showcase-track {
+          display: flex;
+          width: max-content;
+          animation: pillars-marquee-right var(--showcase-duration, 50s) linear infinite;
+          will-change: transform;
+        }
+        .pillars__showcase-viewport:hover .pillars__showcase-track { animation-play-state: paused; }
+        .pillars__showcase-group { display: flex; flex: 0 0 auto; gap: 16px; padding-right: 16px; }
+        .pillars__showcase-card {
+          flex: 0 0 clamp(250px, 27vw, 340px);
+          overflow: hidden;
+          border: 1px solid rgba(145,195,255,.17);
+          border-radius: 15px;
+          background: linear-gradient(145deg, rgba(18,39,73,.84), rgba(7,16,33,.93));
+          box-shadow: inset 0 1px rgba(255,255,255,.045), 0 18px 42px rgba(0,0,0,.2);
+          backdrop-filter: blur(14px);
+          transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+        }
+        .pillars__showcase-card:hover {
+          transform: translateY(-4px);
+          border-color: color-mix(in srgb, var(--showcase-accent) 48%, transparent);
+          box-shadow: inset 0 1px rgba(255,255,255,.06), 0 22px 48px rgba(0,0,0,.28), 0 0 28px color-mix(in srgb, var(--showcase-accent) 12%, transparent);
+        }
+        .pillars__showcase-art {
+          position: relative;
+          display: flex;
+          height: 166px;
+          overflow: hidden;
+          align-items: end;
+          isolation: isolate;
+          padding: 17px;
+          background:
+            radial-gradient(ellipse at 82% 18%, color-mix(in srgb, var(--showcase-accent) 24%, transparent), transparent 49%),
+            linear-gradient(145deg, rgba(19,39,70,.95), rgba(8,17,34,.97));
+        }
+        .pillars__showcase-art::before {
+          position: absolute; z-index: -1; inset: 0;
+          background-image:
+            linear-gradient(rgba(185,211,247,.07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(185,211,247,.07) 1px, transparent 1px);
+          background-size: 24px 24px;
+          content: '';
+          mask-image: linear-gradient(135deg, #000, transparent 88%);
+        }
+        .pillars__showcase-art::after {
+          position: absolute; z-index: -1; inset: 0;
+          background: linear-gradient(115deg, transparent 26%, rgba(255,255,255,.055) 50%, transparent 72%);
+          content: '';
+        }
+        .pillars__showcase-chip {
+          position: absolute; top: 13px; left: 15px;
+          padding: 5px 7px;
+          border: 1px solid rgba(193,218,250,.17);
+          border-radius: 5px;
+          background: rgba(8,18,35,.54);
+          color: #b7c9e2;
+          font: 700 .48rem var(--font-accent);
+          letter-spacing: .1em;
+          backdrop-filter: blur(8px);
+        }
+        .pillars__showcase-shape { position: absolute; z-index: -1; display: block; pointer-events: none; }
+        .pillars__showcase-shape--main {
+          top: 15px; right: 24px;
+          width: 112px; height: 112px;
+          border: 1px solid color-mix(in srgb, var(--showcase-accent) 58%, transparent);
+          border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--showcase-accent) 38%, transparent), transparent 68%);
+          box-shadow: 0 0 44px color-mix(in srgb, var(--showcase-accent) 18%, transparent);
+          transform: rotate(-12deg);
+        }
+        .pillars__showcase-shape--ring {
+          top: 35px; right: 3px;
+          width: 82px; height: 82px;
+          border: 1px solid color-mix(in srgb, var(--showcase-accent) 35%, transparent);
+          border-radius: 50%;
+          transform: rotate(28deg) scaleX(.58);
+        }
+        .pillars__showcase-symbol {
+          position: absolute; top: 47px; right: 54px;
+          color: color-mix(in srgb, var(--showcase-accent) 76%, white);
+          font: 700 1.65rem var(--font-heading);
+          letter-spacing: -.08em;
+          text-shadow: 0 0 22px color-mix(in srgb, var(--showcase-accent) 45%, transparent);
+        }
+        .pillars__showcase-copy { display: flex; max-width: 72%; flex-direction: column; gap: 5px; }
+        .pillars__showcase-copy > span {
+          color: color-mix(in srgb, var(--showcase-accent) 78%, white);
+          font: 700 .5rem var(--font-accent);
+          letter-spacing: .14em;
+        }
+        .pillars__showcase-copy strong {
+          color: #f3f7ff;
+          font: 700 1.05rem var(--font-heading);
+          letter-spacing: -.045em;
+          line-height: 1.15;
+          text-wrap: balance;
+        }
+        .pillars__showcase-art--video .pillars__showcase-shape--main,
+        .pillars__showcase-art--thumbnail .pillars__showcase-shape--main {
+          top: 29px; right: 17px; width: 135px; height: 79px;
+          border-radius: 12px;
+          transform: rotate(-8deg);
+        }
+        .pillars__showcase-art--video .pillars__showcase-symbol,
+        .pillars__showcase-art--thumbnail .pillars__showcase-symbol {
+          top: 48px; right: 73px; font-size: 1.3rem;
+        }
+        .pillars__showcase-art--funnels .pillars__showcase-shape--main {
+          top: 31px; right: 32px; width: 77px; height: 77px;
+          border-radius: 18px 18px 45px 45px;
+          transform: rotate(45deg);
+        }
+        .pillars__showcase-art--email .pillars__showcase-shape--main {
+          top: 37px; right: 21px; width: 128px; height: 78px;
+          border-radius: 10px;
+          background: linear-gradient(145deg, color-mix(in srgb, var(--showcase-accent) 28%, transparent), rgba(9,20,39,.65));
+          transform: rotate(5deg);
+        }
+        .pillars__showcase-art--email .pillars__showcase-shape--ring {
+          top: 64px; right: 47px; width: 74px; height: 1px;
+          border: 0; border-radius: 0;
+          background: color-mix(in srgb, var(--showcase-accent) 45%, transparent);
+          box-shadow: 0 12px color-mix(in srgb, var(--showcase-accent) 32%, transparent), 0 24px color-mix(in srgb, var(--showcase-accent) 24%, transparent);
+          transform: none;
+        }
+        .pillars__showcase-art--analytics .pillars__showcase-shape--main {
+          top: auto; right: 25px; bottom: 20px; width: 111px; height: 62px;
+          border: 0; border-bottom: 1px solid color-mix(in srgb, var(--showcase-accent) 48%, transparent);
+          border-radius: 0;
+          background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--showcase-accent) 38%, transparent) 0 10px, transparent 10px 19px);
+          clip-path: polygon(0 60%, 20% 38%, 40% 54%, 62% 8%, 80% 34%, 100% 0, 100% 100%, 0 100%);
+        }
+        .pillars__showcase-art--carousel .pillars__showcase-shape--main {
+          top: 28px; right: 28px; width: 81px; height: 95px;
+          border-radius: 8px;
+          transform: rotate(12deg);
+        }
+        .pillars__showcase-art--carousel .pillars__showcase-shape--ring {
+          top: 22px; right: 44px; width: 73px; height: 95px;
+          border-radius: 8px;
+          background: rgba(10,21,41,.52);
+          transform: rotate(-8deg);
+        }
+        .pillars__showcase-art--visual .pillars__showcase-shape--main {
+          top: 28px; right: 35px; width: 84px; height: 84px;
+          border-radius: 20px 50% 20px 50%;
+          transform: rotate(22deg);
+        }
+        .pillars__showcase-art--campaign .pillars__showcase-shape--main {
+          top: 24px; right: 31px; width: 91px; height: 91px;
+          border-radius: 24px;
+          transform: rotate(16deg);
+        }
+        .pillars__showcase-caption {
+          display: flex; align-items: center; justify-content: space-between; gap: 10px;
+          padding: 12px 15px;
+          color: #e8f0fc;
+          font: 650 .82rem var(--font-heading);
+        }
+        .pillars__showcase-caption > span:last-child { color: var(--showcase-accent); font-size: 1rem; }
+        @keyframes pillars-marquee-right {
+          from { transform: translateX(-50%); }
+          to { transform: translateX(0); }
+        }
+
         .pillars__grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -393,9 +673,16 @@ export default function ContentPillars() {
           .pillar-card:nth-child(even) { margin-top: 0; }
           .pillars__header { margin-bottom: 32px; }
           .pillars__header-grid { gap: 26px; }
+          .pillars__showcase { gap: 32px; margin-bottom: 56px; }
+          .pillars__showcase-heading { flex-direction: column; align-items: flex-start; gap: 8px; }
+          .pillars__showcase-heading > span { font-size: .48rem; }
+          .pillars__showcase-viewport { margin-inline: -24px; padding-inline: 24px; }
+          .pillars__showcase-card { flex-basis: 270px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .pillar-card, .pillar-card__bar, .pillars__portfolio-link { transition: none; }
+          .pillars__showcase-viewport { overflow-x: auto; }
+          .pillars__showcase-track { animation: none; transform: none; }
         }
       `}</style>
     </section>

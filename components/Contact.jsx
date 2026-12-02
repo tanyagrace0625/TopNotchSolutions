@@ -10,11 +10,24 @@ const SERVICES_LIST = [
   'Other / Not Sure Yet',
 ];
 
+function waitForInquirySave(promise, timeoutMs) {
+  let timeoutId;
+  const timeout = new Promise(resolve => {
+    timeoutId = window.setTimeout(() => resolve({ status: 'timeout' }), timeoutMs);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timeoutId));
+}
+
 export default function Contact() {
   const ref = useRef(null);
+  const submissionId = useRef(0);
   const [form, setForm] = useState({ name: '', email: '', business: '', service: '', message: '' });
   const [status, setStatus] = useState('idle'); // idle | sending | success | error
   const [error, setError] = useState('');
+  const [successTitle, setSuccessTitle] = useState('Inquiry Sent');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [progressMessage, setProgressMessage] = useState('');
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
@@ -38,17 +51,79 @@ export default function Contact() {
       setError('Please fill in all required fields.');
       return;
     }
+    const currentSubmissionId = ++submissionId.current;
     setStatus('sending');
     setError('');
+    setSuccessMessage('');
+    setProgressMessage('Sending your email...');
+
+    const inquirySave = submitInquiry({ ...form, submittedAt: new Date().toISOString() })
+      .then(() => ({ status: 'saved' }))
+      .catch(error => {
+        console.error('Unable to save contact inquiry:', error);
+        return { status: 'failed' };
+      });
+
+    let emailSent = false;
+    let emailError;
+    const controller = new AbortController();
+    const emailTimeoutId = window.setTimeout(() => controller.abort(), 20000);
     try {
-      await submitInquiry({ ...form, submittedAt: new Date().toISOString() });
-      setStatus('success');
-      setForm({ name: '', email: '', business: '', service: '', message: '' });
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || 'Email delivery failed.');
+      }
+      emailSent = true;
     } catch (err) {
-      console.error(err);
-      setStatus('error');
-      setError('Something went wrong. Please try again or reach out to us directly on Facebook.');
+      emailError = err;
+    } finally {
+      window.clearTimeout(emailTimeoutId);
     }
+
+    if (!emailSent) {
+      setProgressMessage('Finishing up...');
+      const saveResult = await waitForInquirySave(inquirySave, 5000);
+      console.error('Contact email delivery failed:', emailError);
+      if (saveResult.status === 'saved') {
+        setSuccessTitle('Inquiry Saved');
+        setSuccessMessage('Your inquiry was saved, but we could not confirm email delivery. Please contact info.solutionstopnotch@gmail.com directly; there is no need to submit this form again.');
+        setProgressMessage('');
+        setStatus('success');
+        setForm({ name: '', email: '', business: '', service: '', message: '' });
+        return;
+      }
+
+      setError('We could not send or save your inquiry. Please email info.solutionstopnotch@gmail.com directly.');
+      setProgressMessage('');
+      setStatus('error');
+      return;
+    }
+
+    setSuccessTitle('Inquiry Sent');
+    setSuccessMessage('Your email was sent, our team has received your message.');
+    setProgressMessage('');
+    setStatus('success');
+    setForm({ name: '', email: '', business: '', service: '', message: '' });
+
+    waitForInquirySave(inquirySave, 5000).then(saveResult => {
+      if (submissionId.current !== currentSubmissionId || saveResult.status === 'saved') return;
+      if (saveResult.status === 'timeout') {
+        console.warn('Contact inquiry archive timed out after email delivery was confirmed.');
+      }
+    });
+  };
+
+  const handleSendAnother = () => {
+    submissionId.current += 1;
+    setSuccessTitle('Inquiry Sent');
+    setSuccessMessage('');
+    setStatus('idle');
   };
 
   return (
@@ -103,9 +178,40 @@ export default function Contact() {
             </div>
 
             <div className="contact__details">
-              <a href="mailto:info.solutionstopnotch@gmail.com">info.solutionstopnotch@gmail.com</a>
-              <a href="tel:+639763426407">+63 976 342 6407</a>
-              <a href="tel:+639120164978">+63 912 016 4978</a>
+              <a className="contact__detail" href="mailto:info.solutionstopnotch@gmail.com">
+                <span className="contact__detail-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                    <path d="m3 7 9 6 9-6"/>
+                  </svg>
+                </span>
+                <span className="contact__detail-copy">
+                  <span className="contact__detail-label">Email</span>
+                  <span className="contact__detail-value contact__detail-value--email">info.solutionstopnotch@gmail.com</span>
+                </span>
+              </a>
+              <a className="contact__detail" href="tel:+639763426407">
+                <span className="contact__detail-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.79a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.89.34 1.83.58 2.79.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </span>
+                <span className="contact__detail-copy">
+                  <span className="contact__detail-label">Call us</span>
+                  <span className="contact__detail-value">+63 976 342 6407</span>
+                </span>
+              </a>
+              <a className="contact__detail" href="tel:+639120164978">
+                <span className="contact__detail-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.79a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.89.34 1.83.58 2.79.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </span>
+                <span className="contact__detail-copy">
+                  <span className="contact__detail-label">Call us</span>
+                  <span className="contact__detail-value">+63 912 016 4978</span>
+                </span>
+              </a>
             </div>
           </div>
 
@@ -116,11 +222,16 @@ export default function Contact() {
               <p className="contact__form-sub text-muted">We&apos;ll get back to you within 24 hours.</p>
 
               {status === 'success' ? (
-                <div className="contact__success">
-                  <div className="contact__success-icon">🎉</div>
-                  <h4>Message Sent!</h4>
-                  <p>We&apos;ve received your inquiry. Our team will be in touch with you shortly.</p>
-                  <button className="btn btn-outline btn-sm" onClick={() => setStatus('idle')}>Send Another</button>
+                <div className="contact__success" role="status" aria-live="polite">
+                  <div className="contact__success-icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="m8 12 2.5 2.5L16 9"/>
+                    </svg>
+                  </div>
+                  <h4>{successTitle}</h4>
+                  <p>{successMessage || 'Your email was sent, our team has received your message.'}</p>
+                  <button className="btn btn-outline btn-sm" onClick={handleSendAnother}>Send Another</button>
                 </div>
               ) : (
                 <form className="contact__form" onSubmit={handleSubmit}>
@@ -152,7 +263,7 @@ export default function Contact() {
                     {status === 'sending' ? (
                       <>
                         <div className="spinner"/>
-                        Sending...
+                        {progressMessage}
                       </>
                     ) : (
                       <>
@@ -228,6 +339,41 @@ export default function Contact() {
           font-family: Georgia, serif;
         }
         .contact__tagline-sub { font-size: 0.78rem; color: var(--color-muted); margin-top: 8px; font-weight: 500; font-family: var(--font-body); }
+        .contact__details { display: flex; flex-direction: column; gap: 10px; }
+        .contact__detail {
+          display: flex; align-items: center; gap: 12px;
+          min-width: 0; padding: 10px 12px;
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius-md);
+          background: rgba(255,255,255,0.025);
+          color: var(--color-white);
+          text-decoration: none;
+          transition: var(--transition-smooth);
+        }
+        .contact__detail:hover {
+          border-color: rgba(37,99,235,0.35);
+          background: rgba(37,99,235,0.06);
+          transform: translateX(3px);
+        }
+        .contact__detail-icon {
+          width: 38px; height: 38px;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+          border: 1px solid rgba(37,99,235,0.25);
+          border-radius: var(--radius-md);
+          background: rgba(37,99,235,0.12);
+          color: #60A5FA;
+        }
+        .contact__detail-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .contact__detail-label { color: var(--color-muted); font-size: 0.72rem; }
+        .contact__detail-value {
+          color: var(--color-white);
+          font-size: 0.8rem;
+          font-weight: 600;
+          line-height: 1.4;
+          overflow-wrap: anywhere;
+        }
+        .contact__detail-value--email { font-size: 0.72rem; }
 
         /* Form */
         .contact__form-card { padding: 40px; }
@@ -270,7 +416,14 @@ export default function Contact() {
           display: flex; flex-direction: column; align-items: center; gap: 16px;
           text-align: center; padding: 40px 20px;
         }
-        .contact__success-icon { font-size: 3rem; }
+        .contact__success-icon {
+          width: 64px; height: 64px;
+          display: flex; align-items: center; justify-content: center;
+          border: 1px solid rgba(34,197,94,0.3);
+          border-radius: 50%;
+          background: rgba(34,197,94,0.1);
+          color: #4ADE80;
+        }
         .contact__success h4 { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 700; }
         .contact__success p { color: var(--color-muted); max-width: 300px; line-height: 1.6; }
 

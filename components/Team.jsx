@@ -56,6 +56,22 @@ export default function Team() {
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const context = gsap.context(() => {
+      gsap.fromTo(section.querySelector(`.${styles.intro}`), {
+        autoAlpha: 0,
+        y: 24,
+      }, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 80%',
+          end: 'bottom top',
+          toggleActions: 'play reverse play reverse',
+        },
+      });
+
       section.querySelectorAll('[data-enter-direction]').forEach((member) => {
         const direction = member.dataset.enterDirection;
         const from = { autoAlpha: 0, scale: 0.98 };
@@ -72,11 +88,11 @@ export default function Team() {
           scale: 1,
           duration: 0.85,
           ease: 'power3.out',
-          clearProps: 'transform,opacity,visibility',
           scrollTrigger: {
             trigger: member,
             start: 'top 88%',
-            once: true,
+            end: 'bottom 12%',
+            toggleActions: 'play reverse play reverse',
           },
         });
       });
