@@ -48,15 +48,7 @@ export default function WhyUs() {
 
       timeline
         .from('.why__label', { y: 14, opacity: 0, duration: 0.45, ease: 'power3.out' })
-        .from('.why__title-line', { y: 38, opacity: 0, rotateX: -10, duration: 0.75, stagger: 0.08, ease: 'power4.out' }, '-=0.15')
-        .from('.why__card-icon', {
-          scale: 0.4,
-          opacity: 0,
-          rotate: -20,
-          duration: 0.65,
-          stagger: 0.16,
-          ease: 'back.out(2)',
-        }, '-=0.7');
+        .from('.why__title-line', { y: 38, opacity: 0, rotateX: -10, duration: 0.75, stagger: 0.08, ease: 'power4.out' }, '-=0.15');
 
       gsap.timeline({
         defaults: { ease: 'none' },
@@ -437,22 +429,34 @@ export default function WhyUs() {
         .why__card:hover .why__card-shine { left: 115%; }
         .why__card-icon {
           position: absolute;
-          right: 34px;
-          top: 22px;
-          width: 88px;
-          height: 88px;
+          z-index: 3;
+          right: 30px;
+          top: 24px;
+          width: 104px;
+          height: 104px;
           display: grid;
           place-items: center;
           color: var(--principle-accent);
-          border: 1px solid color-mix(in srgb, var(--principle-accent) 28%, transparent);
+          border: 1px solid color-mix(in srgb, var(--principle-accent) 52%, transparent);
           border-radius: 50%;
-          background: color-mix(in srgb, var(--principle-accent) 7%, transparent);
-          box-shadow: 0 0 32px color-mix(in srgb, var(--principle-accent) 12%, transparent);
-          opacity: .72;
+          background:
+            radial-gradient(circle, color-mix(in srgb, var(--principle-accent) 18%, transparent), color-mix(in srgb, var(--principle-accent) 6%, transparent) 68%);
+          box-shadow:
+            0 0 38px color-mix(in srgb, var(--principle-accent) 24%, transparent),
+            inset 0 0 20px color-mix(in srgb, var(--principle-accent) 10%, transparent);
+          opacity: 1;
           transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .35s ease;
         }
-        .why__card-icon svg { width: 58px; height: 58px; stroke: currentColor; stroke-width: 1.5; }
-        .why__card-icon svg circle:nth-of-type(2) { opacity: .7; }
+        .why__card-icon svg {
+          display: block;
+          width: 76px;
+          height: 76px;
+          overflow: visible;
+          stroke: currentColor;
+          stroke-width: 2.2;
+          filter: drop-shadow(0 0 7px color-mix(in srgb, var(--principle-accent) 60%, transparent));
+        }
+        .why__card-icon svg circle:nth-of-type(2) { opacity: .9; }
         .why__card-icon-arrow { fill: color-mix(in srgb, var(--principle-accent) 16%, transparent); }
         .why__card:hover .why__card-icon { transform: rotate(8deg) scale(1.08); opacity: 1; }
         .why__card-copy { position: relative; z-index: 2; max-width: 520px; }
@@ -495,8 +499,8 @@ export default function WhyUs() {
           .why__header { margin-bottom: 40px; }
           .why__card { min-height: 350px; padding: 32px 26px; }
           .why__card-line { left: 26px; right: 26px; }
-          .why__card-icon { right: 22px; width: 72px; height: 72px; }
-          .why__card-icon svg { width: 48px; height: 48px; }
+          .why__card-icon { right: 20px; top: 20px; width: 84px; height: 84px; }
+          .why__card-icon svg { width: 62px; height: 62px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .why__card-shine { display: none; }

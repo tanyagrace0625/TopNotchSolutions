@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 const NAV_LINKS = [
   { label: 'About',    href: '#about' },
@@ -13,6 +14,8 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
@@ -20,6 +23,11 @@ export default function Navbar() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
+      if (!isHome) {
+        setActiveSection(pathname === '/works' ? 'works' : '');
+        return;
+      }
+
       // Active section tracking
       const sections = NAV_LINKS.map(l => l.href.slice(1));
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -30,9 +38,10 @@ export default function Navbar() {
         }
       }
     };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isHome, pathname]);
 
   const scrollTo = (href) => {
     setMenuOpen(false);
@@ -46,7 +55,15 @@ export default function Navbar() {
       <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`} id="navbar">
         <div className="navbar__inner container flex-between">
           {/* Logo */}
-          <a href="#hero" className="navbar__logo" onClick={e => { e.preventDefault(); scrollTo('#hero'); }}>
+          <a
+            href={isHome ? '#hero' : '/#hero'}
+            className="navbar__logo"
+            onClick={e => {
+              if (!isHome) return;
+              e.preventDefault();
+              scrollTo('#hero');
+            }}
+          >
             <Image
               className="navbar__logo-image"
               src="/logo.png"
@@ -62,9 +79,17 @@ export default function Navbar() {
             {NAV_LINKS.map(link => (
               <li key={link.href}>
                 <a
-                  href={link.href}
+                  href={link.href.startsWith('#') && !isHome ? `/${link.href}` : link.href}
                   className={`navbar__link ${activeSection === link.href.slice(1) ? 'active' : ''}`}
-                  onClick={e => { if (link.href.startsWith('#')) { e.preventDefault(); scrollTo(link.href); } }}
+                  onClick={e => {
+                    if (!link.href.startsWith('#')) return;
+                    if (isHome) {
+                      e.preventDefault();
+                      scrollTo(link.href);
+                    } else {
+                      setMenuOpen(false);
+                    }
+                  }}
                 >
                   {link.label}
                 </a>
@@ -74,9 +99,13 @@ export default function Navbar() {
 
           {/* CTA */}
           <a
-            href="#contact"
+            href={isHome ? '#contact' : '/#contact'}
             className="btn btn-primary btn-sm navbar__cta"
-            onClick={e => { e.preventDefault(); scrollTo('#contact'); }}
+            onClick={e => {
+              if (!isHome) return;
+              e.preventDefault();
+              scrollTo('#contact');
+            }}
           >
             Work With Us
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -101,19 +130,31 @@ export default function Navbar() {
           {NAV_LINKS.map((link, i) => (
             <a
               key={link.href}
-              href={link.href}
+              href={link.href.startsWith('#') && !isHome ? `/${link.href}` : link.href}
               className="mobile-menu__link"
               style={{ animationDelay: `${i * 0.06}s` }}
-              onClick={e => { if (link.href.startsWith('#')) { e.preventDefault(); scrollTo(link.href); } }}
+              onClick={e => {
+                if (!link.href.startsWith('#')) return;
+                if (isHome) {
+                  e.preventDefault();
+                  scrollTo(link.href);
+                } else {
+                  setMenuOpen(false);
+                }
+              }}
             >
               {link.label}
             </a>
           ))}
           <a
-            href="#contact"
+            href={isHome ? '#contact' : '/#contact'}
             className="btn btn-primary btn-lg"
             style={{ marginTop: 16, animationDelay: '0.4s', width: '100%', justifyContent: 'center' }}
-            onClick={e => { e.preventDefault(); scrollTo('#contact'); }}
+            onClick={e => {
+              if (!isHome) return;
+              e.preventDefault();
+              scrollTo('#contact');
+            }}
           >
             Work With Us
           </a>

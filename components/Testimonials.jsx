@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -11,18 +12,21 @@ const TESTIMONIALS = [
     author: "Shalondra",
     role: "Client",
     rating: 5,
+    image: '/testimonials/shalondra.jpg',
   },
   {
     quote: "Omgggg I need this badddd! I have the content, I just need structure for you to put it out. I need the community support especially in my lives and in groups on Facebook too. Let's do this!",
     author: "Roechika",
     role: "Client",
     rating: 5,
+    image: '/testimonials/roechika.jpg',
   },
   {
     quote: "Yes! This is exactly the kind of support I've been looking for. I have the vision, but I need someone who can help execute and keep everything organized.",
     author: "Kimesha",
     role: "Client",
     rating: 5,
+    image: '/testimonials/kimesha.jpg',
   },
 ];
 
@@ -60,7 +64,7 @@ export default function Testimonials() {
     const cleanups = [];
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
-        gsap.set('.tst__header, .tst__carousel, .tst__main, .tst__controls, .tst__social-bar', {
+        gsap.set('.tst__header, .tst__carousel, .tst__main, .tst__controls', {
           opacity: 1,
           y: 0,
           x: 0,
@@ -83,8 +87,7 @@ export default function Testimonials() {
         .from('.tst__header .section-label', { y: 18, opacity: 0, scale: 0.88, duration: 0.55 })
         .from('.tst__header h2', { y: 55, opacity: 0, rotateX: -12, filter: 'blur(8px)', duration: 0.85 }, '-=0.25')
         .from('.tst__main', { y: 110, scale: 0.88, opacity: 0, rotateX: -14, clipPath: 'inset(12% 8% 12% 8% round 24px)', duration: 1 }, '-=0.45')
-        .from('.tst__controls', { y: 24, opacity: 0, duration: 0.55 }, '-=0.55')
-        .from('.tst__social-bar', { y: 40, opacity: 0, scale: 0.94, duration: 0.75 }, '-=0.35');
+        .from('.tst__controls', { y: 24, opacity: 0, duration: 0.55 }, '-=0.55');
 
       gsap.to('.tst__orb--one', {
         xPercent: 45,
@@ -133,12 +136,6 @@ export default function Testimonials() {
         ease: 'none',
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.3 },
       });
-      gsap.to('.tst__social-bar', {
-        yPercent: 10,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
-      });
-
       gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -151,7 +148,7 @@ export default function Testimonials() {
         .fromTo('.tst__header', { y: 55, opacity: 0.45 }, { y: 0, opacity: 1 }, 0)
         .to('.tst__header', { y: -45, opacity: 0.35 }, 0.72)
         .to('.tst__main', { y: -38, scale: 0.94, rotateX: 6, filter: 'blur(3px)' }, 0.78)
-        .to('.tst__controls, .tst__social-bar', { y: -28, opacity: 0 }, 0.82);
+        .to('.tst__controls', { y: -28, opacity: 0 }, 0.82);
 
       const card = section.querySelector('.tst__main');
       const onMove = (event) => {
@@ -296,7 +293,14 @@ export default function Testimonials() {
             <p className="tst__quote">{TESTIMONIALS[active].quote}</p>
             <div className="tst__author">
               <div className="tst__avatar">
-                <span>{TESTIMONIALS[active].author.charAt(0)}</span>
+                <Image
+                  src={TESTIMONIALS[active].image}
+                  alt=""
+                  width={48}
+                  height={48}
+                  sizes="48px"
+                  className="tst__avatar-image"
+                />
               </div>
               <div>
                 <div className="tst__name">{TESTIMONIALS[active].author}</div>
@@ -534,15 +538,20 @@ export default function Testimonials() {
         }
         .tst__author { display: flex; align-items: center; gap: 16px; }
         .tst__avatar {
+          position: relative;
           width: 48px; height: 48px;
+          overflow: hidden;
           border-radius: 50%;
           background: var(--gradient-brand);
           border: 2px solid rgba(180, 220, 255, .38);
           box-shadow: 0 0 24px rgba(74, 157, 255, .28);
-          display: flex; align-items: center; justify-content: center;
-          font-family: var(--font-heading);
-          font-weight: 700;
-          font-size: 1.1rem;
+          flex-shrink: 0;
+        }
+        .tst__avatar-image {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
           flex-shrink: 0;
         }
         .tst__name { font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; }
