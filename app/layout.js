@@ -2,7 +2,8 @@ import './globals.css';
 import GlobalProgress from '@/components/GlobalProgress';
 
 export const metadata = {
-  title: 'TopNotch — Business Support & Managed Digital Services',
+  title: 'TopNotch Solutions',
+  applicationName: 'TopNotch Solutions',
   description:
     'Top-Notch is a business support company built to help businesses operate, grow, and stay focused on what matters most. Specialized teams across Social Media, Bookkeeping, Automation, VA, Design, Video, Web Dev, CRM, Research & Admin.',
   keywords: [

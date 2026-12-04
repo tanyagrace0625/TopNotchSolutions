@@ -1,0 +1,125 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(38px, 5.5vw, 74px) clamp(16px, 2.5vw, 32px);
+  scroll-margin-top: var(--navbar-height);
+  border-block: 1px solid var(--color-border);
+  background:
+    radial-gradient(ellipse at 0% 70%, rgba(39, 110, 230, .14), transparent 51%),
+    radial-gradient(ellipse at 100% 9%, rgba(67, 210, 250, .1), transparent 55%),
+    var(--color-surface);
+}
+
+.section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(rgba(151, 201, 247, .14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(90deg, transparent, black 48%, transparent);
+  pointer-events: none;
+}
+
+.heading {
+  margin-bottom: 20px;
+  font-size: clamp(1.45rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+
+.viewport {
+  --tool-gap: 12px;
+  --tool-width: 148px;
+  --logo-size: 50px;
+  display: grid;
+  gap: var(--tool-gap);
+  overflow: hidden;
+  padding-block: 8px;
+  mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: slide 53s linear infinite;
+}
+
+.track:nth-child(2) {
+  animation-direction: reverse;
+  animation-duration: 62s;
+}
+
+.row {
+  display: flex;
+  flex: none;
+  gap: var(--tool-gap);
+  padding-inline-end: var(--tool-gap);
+  list-style: none;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: var(--tool-width);
+  padding: 12px 10px;
+  color: #d9e6fb;
+  font: 600 .875rem/1.25 var(--font-heading);
+  text-align: center;
+}
+
+.logo {
+  display: block;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  object-fit: contain;
+}
+
+@keyframes slide {
+  to { transform: translateX(-50%); }
+}
+
+@media (hover: hover) {
+  .viewport:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+@media (max-width: 540px) {
+  .section > :global(.container) {
+    padding-inline: 0;
+  }
+
+  .heading {
+    margin-bottom: 12px;
+  }
+
+  .viewport {
+    --tool-gap: 9px;
+    --tool-width: 124px;
+    --logo-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row[aria-hidden='true'] {
+    display: none;
+  }
+
+  .viewport {
+    mask-image: none;
+  }
+
+  .track {
+    width: auto;
+    animation: none;
+  }
+
+  .row {
+    flex: 1;
+    flex-wrap: wrap;
+    padding-inline-end: 0;
+  }
+}

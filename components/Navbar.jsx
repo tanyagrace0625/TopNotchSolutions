@@ -8,9 +8,9 @@ const NAV_LINKS = [
   { label: 'Services', href: '#services' },
   { label: 'Why Us',   href: '#why-us' },
   { label: 'Testimonials', href: '#testimonials' },
-    { label: 'Team',     href: '#team' },
-
+  { label: 'Team', href: '#team' },
   { label: 'Portfolio', href: '/works' },
+  { label: 'Pricing', href: '/pricing' },
 ];
 
 export default function Navbar() {
@@ -24,7 +24,7 @@ export default function Navbar() {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
       if (!isHome) {
-        setActiveSection(pathname === '/works' ? 'works' : '');
+        setActiveSection(pathname?.slice(1) || '');
         return;
       }
 
@@ -81,6 +81,7 @@ export default function Navbar() {
                 <a
                   href={link.href.startsWith('#') && !isHome ? `/${link.href}` : link.href}
                   className={`navbar__link ${activeSection === link.href.slice(1) ? 'active' : ''}`}
+                  aria-current={pathname === link.href ? 'page' : undefined}
                   onClick={e => {
                     if (!link.href.startsWith('#')) return;
                     if (isHome) {
@@ -118,6 +119,8 @@ export default function Navbar() {
             className={`navbar__hamburger ${menuOpen ? 'open' : ''}`}
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
           >
             <span/><span/><span/>
           </button>
@@ -125,7 +128,7 @@ export default function Navbar() {
       </nav>
 
       {/* Mobile Menu */}
-      <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
+      <div id="mobile-menu" className={`mobile-menu ${menuOpen ? 'open' : ''}`} inert={!menuOpen}>
         <div className="mobile-menu__inner">
           {NAV_LINKS.map((link, i) => (
             <a
@@ -133,9 +136,9 @@ export default function Navbar() {
               href={link.href.startsWith('#') && !isHome ? `/${link.href}` : link.href}
               className="mobile-menu__link"
               style={{ animationDelay: `${i * 0.06}s` }}
+              aria-current={pathname === link.href ? 'page' : undefined}
               onClick={e => {
-                if (!link.href.startsWith('#')) return;
-                if (isHome) {
+                if (link.href.startsWith('#') && isHome) {
                   e.preventDefault();
                   scrollTo(link.href);
                 } else {
@@ -250,9 +253,11 @@ export default function Navbar() {
           z-index: 999;
           background: rgba(10,15,44,0.97);
           backdrop-filter: blur(24px);
-          display: flex;
-          align-items: center;
+          display: none;
+          align-items: flex-start;
           justify-content: center;
+          overflow-y: auto;
+          padding-top: var(--navbar-height);
           opacity: 0;
           pointer-events: none;
           transition: opacity 0.3s ease;
@@ -263,7 +268,8 @@ export default function Navbar() {
           flex-direction: column;
           align-items: center;
           gap: 8px;
-          padding: 40px 20px;
+          padding: clamp(16px, 4vh, 40px) 20px;
+          margin-block: auto;
           width: 100%;
           max-width: 340px;
         }
@@ -280,7 +286,8 @@ export default function Navbar() {
           transition: background 0.2s, color 0.2s;
           animation: fade-up 0.4s ease both;
         }
-        .mobile-menu__link:hover {
+        .mobile-menu__link:hover,
+        .mobile-menu__link[aria-current='page'] {
           background: rgba(37,99,235,0.15);
           color: var(--color-cyan);
         }
@@ -289,6 +296,7 @@ export default function Navbar() {
           .navbar__links { display: none; }
           .navbar__cta { display: none; }
           .navbar__hamburger { display: flex; }
+          .mobile-menu { display: flex; }
         }
       `}</style>
     </>

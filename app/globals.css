@@ -786,3 +786,24 @@ body.preloader-active { overflow: hidden; }
   .preloader__logo-wrap { min-height: 104px; margin-top: 32px; }
   .preloader__progress { margin-top: 42px; }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: var(--topnotch-arrow-cursor, url('/cursor/topnotch-arrow.png') 5 3, auto);
+  }
+
+  body :is(a[href], button:enabled, summary) {
+    cursor: var(--topnotch-link-cursor, url('/cursor/topnotch-hand.png') 12 4, pointer);
+  }
+
+  body :is(input:not([type]), input[type='text'], input[type='email'], input[type='search'], input[type='tel'], input[type='url'], input[type='password'], textarea, [contenteditable='true']) {
+    cursor: text;
+  }
+}
+
+@media (forced-colors: active) {
+  body {
+    --topnotch-arrow-cursor: auto;
+    --topnotch-link-cursor: pointer;
+  }
+}

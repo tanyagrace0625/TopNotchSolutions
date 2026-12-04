@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+
 const NAV_COL_1 = [
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
@@ -8,6 +10,7 @@ const NAV_COL_2 = [
   { label: 'Why TopNotch', href: '#why-us' },
   { label: 'Team', href: '#team' },
   { label: 'Testimonials', href: '#testimonials' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'Contact', href: '#contact' },
 ];
 const SERVICES_FOOTER = [
@@ -44,6 +47,7 @@ const scrollTo = (href) => {
 };
 
 export default function Footer() {
+  const isHome = usePathname() === '/';
   const year = new Date().getFullYear();
 
   return (
@@ -51,7 +55,7 @@ export default function Footer() {
       <div className="footer__bg bg-dots"/>
 
       {/* Top CTA strip */}
-      <div className="footer__cta-strip">
+      {isHome && <div className="footer__cta-strip">
         <div className="container">
           <div className="footer__cta-inner">
             <div>
@@ -65,7 +69,7 @@ export default function Footer() {
             </a>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Main footer */}
       <div className="footer__main">
@@ -99,8 +103,15 @@ export default function Footer() {
               <ul className="footer__links">
                 {[...NAV_COL_1, ...NAV_COL_2].map(link => (
                   <li key={link.href}>
-                    <a href={link.href} className="footer__link"
-                      onClick={e => { e.preventDefault(); scrollTo(link.href); }}>
+                    <a
+                      href={!isHome && link.href.startsWith('#') ? `/${link.href}` : link.href}
+                      className="footer__link"
+                      onClick={e => {
+                        if (!isHome || !link.href.startsWith('#')) return;
+                        e.preventDefault();
+                        scrollTo(link.href);
+                      }}
+                    >
                       {link.label}
                     </a>
                   </li>
