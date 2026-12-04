@@ -460,7 +460,7 @@ export default function Services() {
       <style>{`
         .services {
           position: relative;
-          background: var(--color-surface-2);
+          background: var(--section-surface, var(--color-surface-2));
           overflow: hidden;
         }
         .services__bg { position: absolute; inset: 0; opacity: 0.4; }
@@ -544,10 +544,10 @@ export default function Services() {
           cursor: pointer;
           position: relative;
           overflow: hidden;
-          border-color: rgba(143,214,255,.12);
+          border-color: var(--landing-card-border);
           opacity: 1;
-          background:
-            linear-gradient(145deg, rgba(15,30,58,.82), rgba(8,18,38,.72));
+          background: var(--landing-card-fill);
+          box-shadow: var(--landing-card-shadow);
           transform-style: preserve-3d;
           will-change: transform;
         }

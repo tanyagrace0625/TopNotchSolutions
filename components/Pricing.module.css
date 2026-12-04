@@ -6,7 +6,7 @@
   background:
     radial-gradient(ellipse at 50% -8%, rgba(47, 123, 255, .22), transparent 57%),
     radial-gradient(ellipse at 100% 93%, rgba(36, 156, 224, .105), transparent 41%),
-    var(--color-surface);
+    var(--section-surface, var(--color-surface));
 }
 
 .standalone {
@@ -46,6 +46,10 @@
   margin-bottom: 20px;
 }
 
+.label::before {
+  animation: none;
+}
+
 .title {
   color: var(--color-white);
   font-size: clamp(2.1rem, 5.8vw, 4.75rem);
@@ -78,6 +82,7 @@
 .card {
   --pricing-accent: var(--color-cyan);
   position: relative;
+  height: 100%;
   padding: clamp(23px, 3vw, 34px);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--pricing-accent) 26%, transparent);
@@ -87,14 +92,17 @@
     linear-gradient(153deg, rgba(21, 43, 82, .69), rgba(9, 22, 47, .7));
   box-shadow: inset 0 1px rgba(225, 241, 255, .08), 0 18px 47px rgba(0, 5, 20, .3);
   backdrop-filter: blur(14px);
+  transition: translate .26s ease, border-color .26s ease, box-shadow .26s ease;
 }
 
-.card:nth-child(2) {
+.factors > :nth-child(2) .card {
   --pricing-accent: var(--color-blue-light);
+  --reveal-delay: 75ms;
 }
 
-.card:nth-child(3) {
+.factors > :nth-child(3) .card {
   --pricing-accent: var(--color-gold-light);
+  --reveal-delay: 150ms;
 }
 
 .card::after {
@@ -105,6 +113,8 @@
   height: 1px;
   background: linear-gradient(90deg, var(--pricing-accent), transparent);
   opacity: .6;
+  transform-origin: left;
+  transition: transform .32s ease, opacity .26s ease;
   pointer-events: none;
 }
 
@@ -119,6 +129,7 @@
   border-radius: var(--radius-md);
   background: linear-gradient(138deg, color-mix(in srgb, var(--pricing-accent) 24%, transparent), transparent);
   box-shadow: inset 0 1px rgba(233, 248, 255, .12), 0 0 26px color-mix(in srgb, var(--pricing-accent) 14%, transparent);
+  transition: transform .26s ease, background-color .26s ease;
 }
 
 .card h3,
@@ -149,6 +160,11 @@
     radial-gradient(ellipse at 98% 0%, rgba(71, 185, 241, .21), transparent 62%),
     linear-gradient(120deg, rgba(18, 40, 80, .82), rgba(10, 24, 53, .85));
   box-shadow: inset 0 1px rgba(224, 244, 255, .1), 0 18px 48px rgba(0, 6, 23, .32);
+  transition: border-color .26s ease, box-shadow .26s ease;
+}
+
+.quote:focus-within {
+  border-color: var(--color-blue-light);
 }
 
 .button {
@@ -168,17 +184,85 @@
   font-weight: 800;
   text-align: center;
   text-decoration: none;
-  transition: box-shadow .2s, transform .2s;
+  transition: box-shadow .2s ease, translate .2s ease;
 }
 
-.button:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .35), 0 10px 34px rgba(48, 165, 255, .47);
+.button svg {
+  flex-shrink: 0;
+  transition: transform .2s ease;
 }
 
 .button:focus-visible {
   outline: 2px solid var(--color-cyan);
   outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: color-mix(in srgb, var(--pricing-accent) 58%, transparent);
+    box-shadow: inset 0 1px rgba(225, 241, 255, .12), 0 18px 40px rgba(0, 5, 20, .42);
+  }
+
+  .card:hover::after {
+    opacity: 1;
+  }
+
+  .card:hover .icon {
+    background-color: color-mix(in srgb, var(--pricing-accent) 11%, transparent);
+  }
+
+  .quote:hover {
+    border-color: color-mix(in srgb, var(--color-blue-light) 70%, transparent);
+  }
+
+  .button:hover {
+    box-shadow: inset 0 1px rgba(255, 255, 255, .35), 0 10px 28px rgba(48, 165, 255, .4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section [data-pricing-motion='in'] > * {
+    animation: enter .48s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms) backwards;
+  }
+
+  .section [data-pricing-motion='out'] > * {
+    animation: exit .24s ease-in both;
+  }
+
+  .section [data-pricing-motion='out']:focus-within > * {
+    animation: none;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      translate: 0 -5px;
+    }
+
+    .card:hover::after {
+      transform: scaleX(1.55);
+    }
+
+    .card:hover .icon {
+      transform: translateY(-3px) rotate(-5deg);
+    }
+
+    .button:hover {
+      translate: 0 -2px;
+    }
+
+    .button:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes exit {
+  to { opacity: 0; transform: translateY(-9px); }
 }
 
 @media (max-width: 760px) {
@@ -207,15 +291,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .label::before {
-    animation: none;
-  }
-
-  .button {
+  .card,
+  .card::after,
+  .icon,
+  .quote,
+  .button,
+  .button svg {
     transition: none;
-  }
-
-  .button:hover {
-    transform: none;
   }
 }

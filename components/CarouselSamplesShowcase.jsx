@@ -1,39 +1,33 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { Maximize2, X } from 'lucide-react';
 import { portfolioProjects } from '@/lib/portfolio-media';
 import styles from './CarouselSamplesShowcase.module.css';
 
 function CarouselFeature({ project, index }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [fullImage, setFullImage] = useState(null);
+  const dialogRef = useRef(null);
   const activeSlide = project.images[activeIndex];
   const headingId = `portfolio-${project.id}-title`;
 
   useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setPrefersReducedMotion(preference.matches);
-
-    update();
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    if (isPaused || isHovered || isFocused || prefersReducedMotion) return undefined;
+    if (fullImage) return undefined;
     const interval = window.setInterval(() => {
       setActiveIndex(current => (current + 1) % project.images.length);
-    }, 5000);
+    }, 3000);
     return () => window.clearInterval(interval);
-  }, [isPaused, isHovered, isFocused, prefersReducedMotion, project.images.length]);
+  }, [activeIndex, fullImage, project.images.length]);
 
   const selectSlide = (slideIndex) => {
     setActiveIndex(slideIndex);
-    setIsPaused(true);
+  };
+
+  const openFullImage = () => {
+    setFullImage(activeSlide);
+    dialogRef.current?.showModal();
   };
 
   return (
@@ -42,12 +36,6 @@ function CarouselFeature({ project, index }) {
       className={`${styles.section} ${index % 2 === 1 ? styles.reverse : ''}`}
       aria-labelledby={headingId}
       aria-roledescription="carousel"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
-      }}
     >
       <div className={styles.previewFrame}>
         <div className={styles.windowBar}>
@@ -64,7 +52,7 @@ function CarouselFeature({ project, index }) {
             role="group"
             aria-roledescription="slide"
             aria-label={`Slide ${activeIndex + 1} of ${project.images.length}`}
-            aria-live={isPaused ? 'polite' : 'off'}
+            aria-live="off"
           >
             <Image
               src={activeSlide.src}
@@ -76,35 +64,21 @@ function CarouselFeature({ project, index }) {
         </div>
 
         <div className={styles.previewFooter}>
-          <a className={styles.fullImage} href={activeSlide.src} target="_blank" rel="noopener noreferrer">
+          <button type="button" className={styles.fullImage} aria-haspopup="dialog" onClick={openFullImage}>
+            <Maximize2 size={14} aria-hidden="true" />
             View full image
-          </a>
-          <div className={styles.controls}>
-            <div className={styles.dots} role="group" aria-label="Choose a portfolio slide">
-              {project.images.map((slide, slideIndex) => (
-                <button
-                  key={slide.src}
-                  type="button"
-                  className={slideIndex === activeIndex ? styles.activeDot : styles.dot}
-                  onClick={() => selectSlide(slideIndex)}
-                  aria-label={`Show slide ${slideIndex + 1}`}
-                  aria-pressed={slideIndex === activeIndex}
-                />
-              ))}
-            </div>
-            {!prefersReducedMotion && (
+          </button>
+          <div className={styles.dots} role="group" aria-label="Choose a portfolio slide">
+            {project.images.map((slide, slideIndex) => (
               <button
+                key={slide.src}
                 type="button"
-                className={styles.playbackButton}
-                onClick={() => setIsPaused(paused => !paused)}
-                aria-label={isPaused ? 'Resume automatic slide changes' : 'Pause automatic slide changes'}
-                title={isPaused ? 'Resume automatic slide changes' : 'Pause automatic slide changes'}
-              >
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d={isPaused ? 'M5 3.8c0-.6.7-.9 1.2-.6l6.1 4.1a.8.7 0 0 1 0 1.4l-6.1 4.1c-.5.3-1.2-.1-1.2-.7V3.8z' : 'M4.5 3.5h2.7v9H4.5zm4.3 0h2.7v9H8.8z'} />
-                </svg>
-              </button>
-            )}
+                className={slideIndex === activeIndex ? styles.activeDot : styles.dot}
+                onClick={() => selectSlide(slideIndex)}
+                aria-label={`Show slide ${slideIndex + 1}`}
+                aria-pressed={slideIndex === activeIndex}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -113,6 +87,28 @@ function CarouselFeature({ project, index }) {
         <h3 id={headingId}>{project.title}</h3>
         <p className={styles.description}>{project.description}</p>
       </div>
+
+      <dialog
+        ref={dialogRef}
+        className={styles.dialog}
+        aria-labelledby={`${headingId}-preview`}
+        onClose={() => setFullImage(null)}
+        onClick={event => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className={styles.dialogBar}>
+          <h4 id={`${headingId}-preview`}>{fullImage?.title || project.title}</h4>
+          <form method="dialog">
+            <button type="submit" className={styles.closeButton} aria-label="Close full image">
+              <X size={20} aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+        <div className={styles.dialogImage}>
+          {fullImage && <Image src={fullImage.src} alt={fullImage.title} fill sizes="(max-width: 900px) 94vw, 1200px" unoptimized />}
+        </div>
+      </dialog>
     </section>
   );
 }

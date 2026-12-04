@@ -1,7 +1,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 88px;
+  gap: clamp(24px, 5vw, 64px);
   margin-bottom: 92px;
 }
 
@@ -11,6 +11,14 @@
   grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   align-items: center;
   gap: clamp(32px, 6vw, 78px);
+  padding: clamp(14px, 3vw, 34px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.section:nth-child(even) {
+  background: var(--color-surface-2);
 }
 
 .reverse .previewFrame {
@@ -89,12 +97,16 @@
 }
 
 .fullImage {
-  min-height: 30px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
+  gap: 7px;
+  border: 0;
+  background: none;
   color: #b7d6fa;
-  font-size: .8rem;
+  font: 600 .8rem var(--font-body);
   letter-spacing: 0;
+  cursor: pointer;
 }
 
 .fullImage:hover {
@@ -102,9 +114,68 @@
   text-underline-offset: 4px;
 }
 
-.fullImage:focus-visible {
+.fullImage:focus-visible,
+.closeButton:focus-visible {
   outline: 2px solid #d6b36a;
   outline-offset: 3px;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(94vw, 1200px);
+  max-height: 92dvh;
+  margin: auto;
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-white);
+  box-shadow: 0 22px 80px #0008;
+}
+
+.dialog::backdrop {
+  background: rgba(3, 8, 20, .86);
+  backdrop-filter: blur(5px);
+}
+
+.dialogBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+
+.dialogBar h4 {
+  font-size: 1rem;
+}
+
+.closeButton {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  border-color: var(--color-blue-light);
+}
+
+.dialogImage {
+  position: relative;
+  height: min(72dvh, 830px);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+}
+
+.dialogImage img {
+  object-fit: contain;
 }
 
 .previewFooter {
@@ -122,39 +193,6 @@
   display: flex;
   align-items: center;
   gap: 2px;
-}
-
-.controls {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 5px;
-}
-
-.playbackButton {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid rgba(184, 209, 245, .3);
-  border-radius: 50%;
-  background: rgba(14, 31, 57, .54);
-  color: #b7d6fa;
-  cursor: pointer;
-  transition: border-color .2s ease, color .2s ease, background .2s ease;
-}
-
-.playbackButton:hover {
-  border-color: #5ee7ff;
-  background: rgba(94, 231, 255, .1);
-  color: #5ee7ff;
-}
-
-.playbackButton:focus-visible {
-  outline: 2px solid #d6b36a;
-  outline-offset: 3px;
 }
 
 .dot,
@@ -272,8 +310,7 @@
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .dot,
-  .activeDot,
-  .playbackButton {
+  .activeDot {
     animation: none;
     transition: none;
   }

@@ -371,7 +371,7 @@ export default function Stats() {
             background:
               radial-gradient(circle at 12% 50%, rgba(37,99,235,.16), transparent 22%),
               radial-gradient(circle at 88% 50%, rgba(6,182,212,.12), transparent 20%),
-              linear-gradient(135deg, #0b1227 0%, var(--color-surface-2) 48%, #09111e 100%);
+              var(--section-surface, var(--color-surface-2));
             border-top: 1px solid var(--color-border);
             border-bottom: 1px solid var(--color-border);
             overflow: hidden;
@@ -554,10 +554,11 @@ export default function Stats() {
             min-height: 178px;
             transform-style: preserve-3d;
             cursor: default;
-            border-color: rgba(143,214,255,.09);
+            border-color: var(--landing-card-border);
             background:
               radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(87,196,255,.16), transparent 24%),
-              rgba(255,255,255,.035);
+              var(--landing-card-fill);
+            box-shadow: var(--landing-card-shadow);
             backdrop-filter: blur(18px);
             transition: border-color .35s ease, box-shadow .35s ease, background-color .35s ease;
           }
@@ -570,7 +571,7 @@ export default function Stats() {
               inset 0 0 0 1px rgba(143,214,255,.12);
             background:
               radial-gradient(circle at 50% 35%, rgba(87,196,255,.24), transparent 42%),
-              rgba(255,255,255,.055);
+              var(--landing-card-fill);
           }
           .stats__card--active::after {
             content: '';

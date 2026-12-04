@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { ChevronDown, CircleCheck, Clock3, Mail, Phone } from 'lucide-react';
+import { ChevronDown, CircleCheck, Clock3, Mail, Phone, Send } from 'lucide-react';
 import { submitInquiry } from '@/lib/firestore';
 import styles from './Contact.module.css';
 
@@ -118,9 +118,9 @@ export default function Contact() {
       <div className="container">
         <div className={styles.panel}>
           <header className={styles.intro}>
-            <p className={`section-label ${styles.eyebrow}`}>Get in touch</p>
+            <p className={styles.eyebrow}>Get in touch</p>
             <h2 id="contact-heading" className={styles.title}>
-              Let&apos;s Build Your <span className="text-gradient">Digital Growth.</span>
+              Let&apos;s Build Your <span>Digital Growth.</span>
             </h2>
             <p className={styles.description}>
               Tell us about your business, your goals, and what you want to improve.
@@ -216,8 +216,10 @@ export default function Contact() {
                 <div className={styles.formActions}>
                   <p><span className={styles.required}>*</span> Required fields</p>
                   <button type="submit" className={styles.submit} disabled={status === 'sending'}>
-                    {status === 'sending' && <span className={styles.spinner} aria-hidden="true" />}
                     {status === 'sending' ? progressMessage : 'Send message'}
+                    {status === 'sending'
+                      ? <span className={styles.spinner} aria-hidden="true" />
+                      : <Send size={16} aria-hidden="true" />}
                   </button>
                 </div>
               </form>

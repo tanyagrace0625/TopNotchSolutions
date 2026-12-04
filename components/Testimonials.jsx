@@ -28,9 +28,18 @@ const TESTIMONIALS = [
     rating: 5,
     image: '/testimonials/kimesha.jpg',
   },
+  {
+    quote: "Thank YOU for your patience and a job well done!!",
+    author: "Mario",
+    role: "Client",
+    rating: 5,
+    image: '/testimonials/mario.webp',
+  },
 ];
 
-function StarRating({ count = 5 }) {
+function StarRating({ count }) {
+  if (count == null) return null;
+
   return (
     <div className="tst__rating" style={{ display: 'flex', gap: 3 }}>
       {Array.from({ length: count }).map((_, i) => (
@@ -288,7 +297,7 @@ export default function Testimonials() {
           padding-bottom: 72px;
           background:
             radial-gradient(circle at 50% 0%, rgba(74, 157, 255, .18), transparent 28%),
-            linear-gradient(135deg, #071735 0%, #0a2c62 48%, #07162f 100%);
+            var(--section-surface, var(--color-surface));
           overflow: hidden;
         }
         .tst::before {

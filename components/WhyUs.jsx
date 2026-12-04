@@ -292,7 +292,7 @@ export default function WhyUs() {
       <style>{`
         .why {
           position: relative;
-          background: var(--color-surface);
+          background: var(--section-surface, var(--color-surface));
           overflow: hidden;
           isolation: isolate;
         }

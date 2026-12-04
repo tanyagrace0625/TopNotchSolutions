@@ -19,7 +19,7 @@ export default function Home() {
     <>
       <Preloader />
       <Navbar />
-      <main>
+      <main className="home-sections">
         <Hero />
         <Stats />
         <About />

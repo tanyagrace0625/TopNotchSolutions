@@ -54,23 +54,6 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer__bg bg-dots"/>
 
-      {/* Top CTA strip */}
-      {isHome && <div className="footer__cta-strip">
-        <div className="container">
-          <div className="footer__cta-inner">
-            <div>
-              <h3 className="footer__cta-title">Ready to get the right support?</h3>
-              <p className="footer__cta-sub text-muted">Your goals. Our expertise. All on point.</p>
-            </div>
-            <a href="#contact" className="btn btn-primary btn-lg"
-              onClick={e => { e.preventDefault(); scrollTo('#contact'); }}>
-              Work With Us
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </a>
-          </div>
-        </div>
-      </div>}
-
       {/* Main footer */}
       <div className="footer__main">
         <div className="container">
@@ -177,23 +160,6 @@ export default function Footer() {
         }
         .footer__bg { position: absolute; inset: 0; opacity: 0.2; }
 
-        .footer__cta-strip {
-          background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(6,182,212,0.06));
-          border-bottom: 1px solid rgba(37,99,235,0.15);
-          padding: 40px 0;
-          position: relative;
-          z-index: 1;
-        }
-        .footer__cta-inner {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 24px;
-          flex-wrap: wrap;
-        }
-        .footer__cta-title { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; }
-        .footer__cta-sub { margin-top: 4px; font-size: 0.875rem; }
-
         .footer__main { padding: 72px 0 48px; position: relative; z-index: 1; }
         .footer__grid {
           display: grid;
@@ -275,8 +241,6 @@ export default function Footer() {
         }
         @media (max-width: 600px) {
           .footer__grid { grid-template-columns: 1fr; }
-          .footer__cta-inner { flex-direction: column; align-items: flex-start; }
-          .footer__cta-inner .btn { width: 100%; justify-content: center; }
         }
       `}</style>
     </footer>

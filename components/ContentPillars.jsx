@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
-import { portfolioProjects, portfolioVideos } from '@/lib/portfolio-media';
+import { portfolioProjects, portfolioVideos, roseCarousel } from '@/lib/portfolio-media';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import VideoReelsShowcase from './VideoReelsShowcase';
@@ -21,11 +20,18 @@ const DISCIPLINES = [
 
 const { identity, campaign, graphic, funnels, newsletter, email } = portfolioProjects;
 
-function previews(project, indexes) {
-  return indexes.map(index => ({ ...project.images[index], color: project.color }));
+function previews(project, indexes = project.images.keys()) {
+  return Array.from(indexes, index => ({ ...project.images[index], color: project.color }));
 }
 
 const SHOWCASE_ROWS = [
+  {
+    id: roseCarousel.id,
+    title: roseCarousel.title,
+    subtitle: roseCarousel.description,
+    duration: '96s',
+    items: previews(roseCarousel),
+  },
   {
     title: 'Brand & Visual Design',
     subtitle: 'Identity systems, campaign graphics, and visual designs.',
@@ -115,10 +121,10 @@ export default function ContentPillars() {
               <p className="text-muted pillars__sub">
                 A selection of the strategic, creative, and growth-focused work we bring together for ambitious businesses.
               </p>
-              <Link href="/works" className="pillars__portfolio-link">
-                Explore the full portfolio
-                <span aria-hidden="true">↗</span>
-              </Link>
+              <a href="#video-reels" className="pillars__portfolio-link">
+                Watch video samples
+                <span aria-hidden="true">↓</span>
+              </a>
             </div>
 
             {/* Weekly schedule */}
@@ -141,7 +147,7 @@ export default function ContentPillars() {
 
         <div className="pillars__showcase" aria-label="Portfolio highlights">
           {SHOWCASE_ROWS.map((row, index) => (
-            <section className="pillars__showcase-row" key={row.title} aria-labelledby={`showcase-title-${index}`}>
+            <section id={row.id} className="pillars__showcase-row" key={row.title} aria-labelledby={`showcase-title-${index}`}>
               <div className="pillars__showcase-heading">
                 <div>
                   <h3 id={`showcase-title-${index}`}>{row.title}</h3>
@@ -226,7 +232,7 @@ export default function ContentPillars() {
         .pillars__sch-tag { padding: 3px 12px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; font-family: var(--font-accent); }
 
         .pillars__showcase { display: flex; flex-direction: column; gap: 42px; margin: 0 0 76px; }
-        .pillars__showcase-row { min-width: 0; }
+        .pillars__showcase-row { min-width: 0; scroll-margin-top: calc(var(--navbar-height) + 20px); }
         .pillars__showcase-heading {
           display: flex; align-items: end; justify-content: space-between; gap: 20px;
           margin-bottom: 16px;
@@ -258,6 +264,9 @@ export default function ContentPillars() {
           width: max-content;
           animation: pillars-marquee-right var(--showcase-duration, 50s) linear infinite;
           will-change: transform;
+        }
+        .pillars__showcase-row:nth-child(even) .pillars__showcase-track {
+          animation-direction: reverse;
         }
         .pillars__showcase-viewport:hover .pillars__showcase-track { animation-play-state: paused; }
         .pillars__showcase-group { display: flex; flex: 0 0 auto; gap: 16px; padding-right: 16px; }

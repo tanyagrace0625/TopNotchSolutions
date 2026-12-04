@@ -1,6 +1,9 @@
 .section {
   position: relative;
-  margin-top: 68px;
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
 .header {

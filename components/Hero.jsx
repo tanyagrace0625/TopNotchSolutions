@@ -448,10 +448,6 @@ export default function Hero() {
         </div>
       </div>
 
-      <a className="hero__scroll" href="#stats" aria-label="Scroll to company statistics" onClick={(event) => { event.preventDefault(); document.querySelector('.stats')?.scrollIntoView({ behavior: 'smooth' }); }}>
-        <span>Explore</span>
-        <span className="hero__scroll-line"/>
-      </a>
       <div className="hero__fade-bottom"/>
 
       <style>{`
@@ -463,7 +459,7 @@ export default function Hero() {
           padding-top: var(--navbar-height);
           overflow: hidden;
           isolation: isolate;
-          background: linear-gradient(135deg, #080d20 0%, #091a38 52%, #07111f 100%);
+          background: radial-gradient(ellipse at 64% 26%, rgba(39, 100, 191, .2), transparent 60%), var(--section-surface, var(--color-surface));
         }
         .hero__bg { position: absolute; inset: -12%; z-index: -3; overflow: hidden; }
         .hero__aurora {
@@ -621,12 +617,12 @@ export default function Hero() {
           justify-content: center;
           padding: 10px 12px;
           overflow: hidden;
-          border: 1px solid rgba(143,214,255,.12);
+          border: 1px solid var(--landing-card-border);
           border-radius: 14px;
           background:
             radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(87,196,255,.14), transparent 42%),
-            linear-gradient(145deg, rgba(15,35,70,.72), rgba(8,18,38,.58));
-          box-shadow: inset 0 1px rgba(255,255,255,.04), 0 12px 30px rgba(0,0,0,.08);
+            var(--landing-card-fill);
+          box-shadow: var(--landing-card-shadow);
           transform-style: preserve-3d;
           will-change: transform;
           transition: border-color .35s ease, box-shadow .35s ease, background .35s ease;
@@ -670,10 +666,10 @@ export default function Hero() {
           padding: 22px;
           overflow: hidden;
           border-color: rgba(143,214,255,.18);
-          background: linear-gradient(145deg, rgba(18,38,78,.92), rgba(9,17,32,.88));
-          box-shadow: 0 32px 90px rgba(0,0,0,.38), 0 0 50px rgba(37,99,235,.08);
+          background: var(--landing-card-fill);
+          box-shadow: var(--landing-card-shadow);
+          backdrop-filter: blur(20px);
         }
-        .hero__main-card::before { content: ''; position: absolute; inset: 10px; border: 1px solid rgba(143,214,255,.14); pointer-events: none; }
         .hero__card-status { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; color: #c4d7ed; font: 700 .62rem var(--font-accent); letter-spacing: .09em; text-transform: uppercase; }
         .hero__card-status span { width: 7px; height: 7px; border-radius: 50%; background: var(--color-cyan); box-shadow: 0 0 16px rgba(6,182,212,.9); animation: hero-status-pulse 1.8s ease-in-out infinite; }
         .hero__card-logo { position: relative; z-index: 2; width: 100%; max-height: 120px; object-fit: contain; filter: drop-shadow(0 12px 28px rgba(37,99,235,.32)); transform: translateZ(30px); }
@@ -703,30 +699,15 @@ export default function Hero() {
           white-space: nowrap;
           font-size: .76rem;
           font-weight: 700;
-          border-color: rgba(143,214,255,.16);
+          border-color: var(--landing-card-border);
+          background: var(--landing-card-fill);
+          box-shadow: var(--landing-card-shadow);
           backdrop-filter: blur(14px);
         }
         .hero__mini-card--1 { left: 0; top: 18%; }
         .hero__mini-card--2 { right: -2%; top: 12%; }
         .hero__mini-card--3 { right: 2%; bottom: 13%; }
         .hero__fade-bottom { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 180px; pointer-events: none; background: linear-gradient(transparent, var(--color-surface)); }
-        .hero__scroll {
-          position: absolute;
-          z-index: 4;
-          left: 50%;
-          bottom: 22px;
-          transform: translateX(-50%);
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          color: rgba(217,236,255,.7);
-          text-decoration: none;
-          font: 700 .62rem var(--font-accent);
-          letter-spacing: .14em;
-          text-transform: uppercase;
-        }
-        .hero__scroll-line { width: 36px; height: 1px; background: linear-gradient(90deg, var(--color-cyan), transparent); animation: hero-scroll-line 1.8s ease-in-out infinite; transform-origin: left; }
-        @keyframes hero-scroll-line { 50% { transform: scaleX(.35); opacity: .45; } }
 
         @media (max-width: 1024px) {
           .hero__content { grid-template-columns: 1fr; text-align: center; padding-top: 110px; }
@@ -753,7 +734,7 @@ export default function Hero() {
           .hero__eyebrow-line { width: 18px; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .hero__card-status span, .hero__card-sheen, .hero__scroll-line { animation: none; }
+          .hero__card-status span, .hero__card-sheen { animation: none; }
         }
       `}</style>
     </section>

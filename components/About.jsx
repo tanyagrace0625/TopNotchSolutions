@@ -253,7 +253,7 @@ export default function About() {
       <style>{`
         .about {
           position: relative;
-          background: var(--color-surface);
+          background: var(--section-surface, var(--color-surface));
           overflow: hidden;
           isolation: isolate;
         }
